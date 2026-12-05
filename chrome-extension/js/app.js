@@ -198,6 +198,9 @@ const { handleRawFileChange, handleInput, handleClick } = createEventHandlers({
 
 // App bootstrap: load draft, sync UI, render once, then attach listeners.
 function init() {
+  // Older versions wrote this key when the privacy dialog closed; nothing reads it, so it goes.
+  try { localStorage.removeItem("free-resume:privacy-ack"); } catch {}
+
   const { applyTheme, applyI18n, syncSectionToggles, syncCollapsibleHeights, syncPaperFit } = uiControls;
 
   const savedDraft = loadDraftFromLocalStorage();
@@ -240,7 +243,6 @@ function init() {
   refs.privacyModal?.addEventListener("click", (event) => {
     if (event.target === refs.privacyModal) {
       refs.privacyModal.close();
-      try { localStorage.setItem("free-resume:privacy-ack", "1"); } catch {}
     }
   });
 
