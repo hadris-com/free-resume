@@ -111,6 +111,50 @@ describe("app", { timeout: 120000 }, () => {
     });
   }
 
+  test("importing a file keeps the user's theme and interface language, and undo restores everything", async () => {
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=es]').click()");
+    await page.evaluate("document.getElementById('theme-toggle').click()");
+    const isDark = "document.body.classList.contains('theme-dark')";
+    const name = "document.querySelector('[data-profile=name]').value";
+    const cvLang = "document.querySelector('.cv-lang-btn.active').dataset.cvLang";
+    assert.equal(await page.evaluate(isDark), true);
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es");
+    const nameBefore = await page.evaluate(name);
+    const cvLangBefore = await page.evaluate(cvLang);
+
+    // A file written elsewhere, like the MCP server's, carries its own theme and interface language.
+    await page.evaluate(`(() => {
+      const payload = JSON.parse(localStorage.getItem('free-resume:draft'));
+      Object.assign(payload.data, { theme: "light", uiLang: "en", cvLang: "de" });
+      payload.data.profile.name = "Imported Person";
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([JSON.stringify(payload)], "resume.json", { type: "application/json" }));
+      const input = document.getElementById('raw-file-input');
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await page.waitFor(`${name} === "Imported Person"`);
+    assert.equal(await page.evaluate(isDark), true, "theme kept");
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es", "interface language kept");
+    assert.equal(await page.evaluate(cvLang), "de", "resume language imported");
+
+    await page.click("document.querySelector('.notice-action')");
+    assert.equal(await page.evaluate(name), nameBefore);
+    assert.equal(await page.evaluate(cvLang), cvLangBefore);
+    assert.equal(await page.evaluate(isDark), true);
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es");
+
+    // The user's own saved draft still brings back their theme and language on the next visit.
+    await page.waitFor("JSON.parse(localStorage.getItem('free-resume:draft')).data.theme === 'dark'");
+    await page.reload();
+    assert.equal(await page.evaluate(isDark), true);
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es");
+
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=en]').click()");
+    await page.evaluate("document.getElementById('theme-toggle').click()");
+    assert.equal(await page.evaluate(isDark), false);
+  });
+
   test("file names keep accented letters as their plain Latin letters", async () => {
     const names = ["José Peña", "María Núñez-Ibáñez", "Jürgen Weiß", "Zoë Østergård", "Łukasz Œuvre", "山田太郎", ""];
     const slugs = await page.evaluate(
