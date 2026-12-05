@@ -86,6 +86,20 @@ describe("app", { timeout: 120000 }, () => {
     assert.equal(await page.evaluate(skills), before);
   });
 
+  test("the resume is tagged with the CV's language, on screen and in the PDF", async () => {
+    await page.click("document.querySelector('[data-cv-lang=de]')");
+    assert.equal(await page.evaluate("document.getElementById('resume-preview').lang"), "de");
+    assert.equal(await page.evaluate("document.documentElement.lang"), "en", "the interface stays in English");
+
+    await page.evaluate("window.print = () => { window.printedLang = document.documentElement.lang; }");
+    await page.click("document.getElementById('pdf-btn')");
+    assert.equal(await page.evaluate("window.printedLang"), "de");
+    assert.equal(await page.evaluate("document.documentElement.lang"), "en");
+
+    await page.click("document.querySelector('[data-cv-lang=en]')");
+    assert.equal(await page.evaluate("document.getElementById('resume-preview').lang"), "en");
+  });
+
   for (const retired of ["noir", "slate"]) {
     test(`a draft saved with the retired "${retired}" template opens as Berlin`, async () => {
       const name = `Retired ${retired}`;
@@ -128,6 +142,89 @@ describe("app", { timeout: 120000 }, () => {
     await setCvLanguage("en");
     assert.match(await previewText(), /Jan 2022 – Present\b/);
     assert.equal(await page.evaluate("document.querySelector('[data-list=experience][data-key=end]').disabled"), true);
+  });
+
+  test("importing a file keeps the user's theme and interface language, and undo restores everything", async () => {
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=es]').click()");
+    await page.evaluate("document.getElementById('theme-toggle').click()");
+    const isDark = "document.body.classList.contains('theme-dark')";
+    const name = "document.querySelector('[data-profile=name]').value";
+    const cvLang = "document.querySelector('.cv-lang-btn.active').dataset.cvLang";
+    assert.equal(await page.evaluate(isDark), true);
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es");
+    const nameBefore = await page.evaluate(name);
+    const cvLangBefore = await page.evaluate(cvLang);
+
+    // A file written elsewhere, like the MCP server's, carries its own theme and interface language.
+    await page.evaluate(`(() => {
+      const payload = JSON.parse(localStorage.getItem('free-resume:draft'));
+      Object.assign(payload.data, { theme: "light", uiLang: "en", cvLang: "de" });
+      payload.data.profile.name = "Imported Person";
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([JSON.stringify(payload)], "resume.json", { type: "application/json" }));
+      const input = document.getElementById('raw-file-input');
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await page.waitFor(`${name} === "Imported Person"`);
+    assert.equal(await page.evaluate(isDark), true, "theme kept");
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es", "interface language kept");
+    assert.equal(await page.evaluate(cvLang), "de", "resume language imported");
+
+    await page.click("document.querySelector('.notice-action')");
+    assert.equal(await page.evaluate(name), nameBefore);
+    assert.equal(await page.evaluate(cvLang), cvLangBefore);
+    assert.equal(await page.evaluate(isDark), true);
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es");
+
+    // The user's own saved draft still brings back their theme and language on the next visit.
+    await page.waitFor("JSON.parse(localStorage.getItem('free-resume:draft')).data.theme === 'dark'");
+    await page.reload();
+    assert.equal(await page.evaluate(isDark), true);
+    assert.equal(await page.evaluate("document.documentElement.lang"), "es");
+
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=en]').click()");
+    await page.evaluate("document.getElementById('theme-toggle').click()");
+    assert.equal(await page.evaluate(isDark), false);
+  });
+
+  test("file names keep accented letters as their plain Latin letters", async () => {
+    const names = ["José Peña", "María Núñez-Ibáñez", "Jürgen Weiß", "Zoë Østergård", "Łukasz Œuvre", "山田太郎", ""];
+    const slugs = await page.evaluate(
+      `import("/js/utils.js").then(({ toFilenameSlug }) => ${JSON.stringify(names)}.map(toFilenameSlug))`
+    );
+    assert.deepEqual(slugs, ["jose-pena", "maria-nunez-ibanez", "jurgen-weiss", "zoe-ostergard", "lukasz-oeuvre", "", ""]);
+  });
+
+  test("the privacy dialog stores nothing when it closes, and its GitHub link follows the language", async () => {
+    const keys = "Object.keys(localStorage).sort().join(',')";
+    const before = await page.evaluate(keys);
+    await page.click("document.getElementById('privacy-btn')");
+    assert.equal(await page.evaluate("document.getElementById('privacy-modal').open"), true);
+
+    const link = "document.querySelector('#privacy-modal a[href=\"https://github.com/hadris-com/free-resume/issues\"]')";
+    assert.equal(await page.evaluate(`${link}.rel`), "noopener noreferrer");
+    assert.equal(await page.evaluate(`${link}.textContent`), "Open an issue on GitHub");
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=de]').click()");
+    assert.equal(await page.evaluate(`${link}.textContent`), "Issue auf GitHub erstellen");
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=en]').click()");
+
+    await page.click("document.getElementById('privacy-close-btn')");
+    assert.equal(await page.evaluate("document.getElementById('privacy-modal').open"), false);
+    assert.equal(await page.evaluate(keys), before);
+    assert.equal(await page.evaluate("localStorage.getItem('free-resume:privacy-ack')"), null);
+  });
+
+  test("the editor and preview panels' accessible names follow the interface language", async () => {
+    const labels = "['.editor-panel', '.preview-panel'].map((s) => document.querySelector(s).getAttribute('aria-label'))";
+    const switchTo = (lang) => page.click(`document.querySelector('.lang-btn[data-lang=${lang}]')`);
+    assert.deepEqual(await page.evaluate(labels), ["Resume editor", "Resume preview"]);
+    await switchTo("es");
+    assert.deepEqual(await page.evaluate(labels), ["Editor del currículum", "Vista previa del currículum"]);
+    await switchTo("de");
+    assert.deepEqual(await page.evaluate(labels), ["Lebenslauf-Editor", "Lebenslauf-Vorschau"]);
+    await switchTo("en");
+    assert.deepEqual(await page.evaluate(labels), ["Resume editor", "Resume preview"]);
   });
 
   test("no uncaught errors in the page", () => {

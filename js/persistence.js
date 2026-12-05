@@ -1,4 +1,4 @@
-import { hasText } from "./utils.js";
+import { toFilenameSlug } from "./utils.js";
 
 const rawExportConfig = {
   app: "free-resume",
@@ -107,14 +107,7 @@ export function createPersistence({ getState, sanitizeResumeState, validateResum
 
   function getRawResumeFilename() {
     const state = getState();
-    const baseName = hasText(state.profile.name) ? state.profile.name : "resume";
-    const safeName = baseName
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-
-    return `${safeName || "resume"}-raw.json`;
+    return `${toFilenameSlug(state.profile.name) || "resume"}-raw.json`;
   }
 
   function downloadRawResume() {
