@@ -116,6 +116,18 @@ describe("app", { timeout: 120000 }, () => {
     assert.equal(await page.evaluate("localStorage.getItem('free-resume:privacy-ack')"), null);
   });
 
+  test("the editor and preview panels' accessible names follow the interface language", async () => {
+    const labels = "['.editor-panel', '.preview-panel'].map((s) => document.querySelector(s).getAttribute('aria-label'))";
+    const switchTo = (lang) => page.click(`document.querySelector('.lang-btn[data-lang=${lang}]')`);
+    assert.deepEqual(await page.evaluate(labels), ["Resume editor", "Resume preview"]);
+    await switchTo("es");
+    assert.deepEqual(await page.evaluate(labels), ["Editor del currículum", "Vista previa del currículum"]);
+    await switchTo("de");
+    assert.deepEqual(await page.evaluate(labels), ["Lebenslauf-Editor", "Lebenslauf-Vorschau"]);
+    await switchTo("en");
+    assert.deepEqual(await page.evaluate(labels), ["Resume editor", "Resume preview"]);
+  });
+
   test("no uncaught errors in the page", () => {
     assert.deepEqual(page.errors, []);
   });
