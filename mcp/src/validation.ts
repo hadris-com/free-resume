@@ -6,6 +6,8 @@ import {
   educationKeys,
   skillKeys,
   skillLevels,
+  collapsibleSectionIds,
+  collapsedSectionKeys,
   templateNames,
   resolveTemplateName,
   pageSizes,
@@ -152,6 +154,20 @@ export function validateResumeDetailed(rawState: unknown): string[] {
     }
   }
 
+  if (rawState.collapsedSections !== undefined && rawState.collapsedSections !== null) {
+    if (!isPlainObject(rawState.collapsedSections)) {
+      errors.push("'collapsedSections' must be a plain object");
+    } else {
+      const extra = unknownKeys(rawState.collapsedSections, collapsedSectionKeys);
+      if (extra.length > 0) {
+        errors.push(`Unknown collapsedSections keys: ${extra.join(", ")}`);
+      }
+      for (const [key, value] of Object.entries(rawState.collapsedSections)) {
+        if (!isBooleanLike(value)) errors.push(`'collapsedSections.${key}' must be a boolean`);
+      }
+    }
+  }
+
   // Profile validation
   if (rawState.profile !== undefined && rawState.profile !== null) {
     if (!isPlainObject(rawState.profile)) {
@@ -267,6 +283,11 @@ export function validateResumeDetailed(rawState: unknown): string[] {
   return errors;
 }
 
+function sanitizeCollapsedSections(value: unknown): Record<string, boolean> {
+  const source = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  return Object.fromEntries(collapsibleSectionIds.map((id) => [id, toBoolean(source[id], false)]));
+}
+
 export function sanitizeResumeState(rawState: unknown): Record<string, unknown> {
   const source = rawState && typeof rawState === "object" ? rawState as Record<string, unknown> : {};
   const profileSource =
@@ -305,6 +326,7 @@ export function sanitizeResumeState(rawState: unknown): Record<string, unknown> 
     showLanguageLevels: toBoolean(source.showLanguageLevels, false),
     nameFontSize: Math.max(60, Math.min(140, Number(source.nameFontSize) || 100)),
     alpineLocationInHeader: toBoolean(source.alpineLocationInHeader, false),
+    collapsedSections: sanitizeCollapsedSections(source.collapsedSections),
     profile: {
       name: toInputText(profileSource.name),
       title: toInputText(profileSource.title),

@@ -4,6 +4,9 @@ import { toBoolean, toInputText } from "./utils.js";
 
 export const skillLevels = ["beginner", "intermediate", "advanced", "expert"];
 
+// Editor sections that can be collapsed; their state is saved with the resume.
+export const collapsibleSectionIds = ["identity", "summary", "experience", "education", "skills", "languages"];
+
 const rootKeys = new Set([
   "lang",
   "uiLang",
@@ -16,6 +19,7 @@ const rootKeys = new Set([
   "showLanguageLevels",
   "nameFontSize",
   "alpineLocationInHeader",
+  "collapsedSections",
   "profile",
   "summary",
   "experience",
@@ -28,6 +32,7 @@ const profileKeys = new Set(["name", "title", "email", "phone", "location", "web
 const experienceKeys = new Set(["role", "company", "location", "start", "end", "bullets", "isCollapsed"]);
 const educationKeys = new Set(["degree", "school", "location", "start", "end", "isCollapsed"]);
 const skillKeys = new Set(["name", "level", "showLevel"]);
+const collapsedSectionKeys = new Set(collapsibleSectionIds);
 
 const fieldLimits = {
   lang: 8,
@@ -138,6 +143,12 @@ export function createResumeNormalization({ templateCatalog, retiredTemplates = 
     );
   }
 
+  function validateCollapsedSectionsShape(collapsedSections) {
+    return isPlainObject(collapsedSections) &&
+      hasOnlyKeys(collapsedSections, collapsedSectionKeys) &&
+      Object.values(collapsedSections).every(isBooleanLike);
+  }
+
   function validateSkillLikeListShape(list) {
     if (!isListOfObjects(list, fieldLimits.listLength)) {
       return false;
@@ -203,6 +214,11 @@ export function createResumeNormalization({ templateCatalog, retiredTemplates = 
       if (!Number.isFinite(parsedNameSize) || parsedNameSize < 1 || parsedNameSize > 1000) {
         return false;
       }
+    }
+
+    if (rawState.collapsedSections !== undefined && rawState.collapsedSections !== null &&
+      !validateCollapsedSectionsShape(rawState.collapsedSections)) {
+      return false;
     }
 
     if (rawState.profile !== undefined && rawState.profile !== null && !validateProfileShape(rawState.profile)) {
@@ -271,6 +287,11 @@ export function createResumeNormalization({ templateCatalog, retiredTemplates = 
     };
   }
 
+  function sanitizeCollapsedSections(collapsedSections) {
+    const source = collapsedSections && typeof collapsedSections === "object" ? collapsedSections : {};
+    return Object.fromEntries(collapsibleSectionIds.map((id) => [id, toBoolean(source[id], false)]));
+  }
+
   function sanitizeResumeState(rawState) {
     const source = rawState && typeof rawState === "object" ? rawState : {};
     const profileSource = source.profile && typeof source.profile === "object" ? source.profile : {};
@@ -294,6 +315,7 @@ export function createResumeNormalization({ templateCatalog, retiredTemplates = 
       showLanguageLevels: toBoolean(source.showLanguageLevels, false),
       nameFontSize: Math.max(60, Math.min(140, Number(source.nameFontSize) || 100)),
       alpineLocationInHeader: toBoolean(source.alpineLocationInHeader, false),
+      collapsedSections: sanitizeCollapsedSections(source.collapsedSections),
       profile: {
         name: toInputText(profileSource.name),
         title: toInputText(profileSource.title),

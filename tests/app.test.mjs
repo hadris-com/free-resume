@@ -111,6 +111,24 @@ describe("app", { timeout: 120000 }, () => {
     });
   }
 
+  test("a collapsed editor section stays collapsed after a reload", async () => {
+    await loadSampleDraft(page);
+    const section = "document.querySelector('.panel-section[data-section=summary]')";
+    const toggle = `${section}.querySelector('.section-toggle')`;
+    assert.equal(await page.evaluate(`${section}.classList.contains('is-collapsed')`), false);
+
+    await page.click(toggle);
+    await page.waitFor("JSON.parse(localStorage.getItem('free-resume:draft')).data.collapsedSections.summary === true");
+    await page.reload();
+    assert.equal(await page.evaluate(`${section}.classList.contains('is-collapsed')`), true);
+    assert.equal(await page.evaluate(`${toggle}.getAttribute('aria-expanded')`), "false");
+
+    await page.click(toggle);
+    await page.waitFor("JSON.parse(localStorage.getItem('free-resume:draft')).data.collapsedSections.summary === false");
+    await page.reload();
+    assert.equal(await page.evaluate(`${section}.classList.contains('is-collapsed')`), false);
+  });
+
   // The sample's first job ends "Present", stored as text in English.
   const previewText = () => page.evaluate("document.getElementById('resume-preview').textContent");
   const setCvLanguage = (lang) => page.click(`document.querySelector('.cv-lang-btn[data-cv-lang=${lang}]')`);
