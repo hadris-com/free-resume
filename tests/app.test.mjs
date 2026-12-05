@@ -97,6 +97,25 @@ describe("app", { timeout: 120000 }, () => {
     });
   }
 
+  test("the privacy dialog stores nothing when it closes, and its GitHub link follows the language", async () => {
+    const keys = "Object.keys(localStorage).sort().join(',')";
+    const before = await page.evaluate(keys);
+    await page.click("document.getElementById('privacy-btn')");
+    assert.equal(await page.evaluate("document.getElementById('privacy-modal').open"), true);
+
+    const link = "document.querySelector('#privacy-modal a[href=\"https://github.com/hadris-com/free-resume/issues\"]')";
+    assert.equal(await page.evaluate(`${link}.rel`), "noopener noreferrer");
+    assert.equal(await page.evaluate(`${link}.textContent`), "Open an issue on GitHub");
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=de]').click()");
+    assert.equal(await page.evaluate(`${link}.textContent`), "Issue auf GitHub erstellen");
+    await page.evaluate("document.querySelector('.lang-btn[data-lang=en]').click()");
+
+    await page.click("document.getElementById('privacy-close-btn')");
+    assert.equal(await page.evaluate("document.getElementById('privacy-modal').open"), false);
+    assert.equal(await page.evaluate(keys), before);
+    assert.equal(await page.evaluate("localStorage.getItem('free-resume:privacy-ack')"), null);
+  });
+
   test("the editor and preview panels' accessible names follow the interface language", async () => {
     const labels = "['.editor-panel', '.preview-panel'].map((s) => document.querySelector(s).getAttribute('aria-label'))";
     const switchTo = (lang) => page.click(`document.querySelector('.lang-btn[data-lang=${lang}]')`);
