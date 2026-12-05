@@ -60,6 +60,7 @@ async function main() {
   // Apply page dimensions as CSS custom properties (same as renderPreview() in app.js)
   const { widthPx, heightPx } = getPageMetrics(state.pageSize);
   resumeEl.className = `resume-preview ${getTemplateClasses(state.template)}`;
+  resumeEl.lang = state.cvLang;
   resumeEl.style.setProperty("--page-width", `${widthPx}px`);
   resumeEl.style.setProperty("--page-height", `${heightPx}px`);
   resumeEl.style.setProperty("--name-font-scale", String(state.nameFontSize / 100));
