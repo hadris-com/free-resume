@@ -106,9 +106,11 @@ export function createEventHandlers({
         throw new Error("Invalid raw resume payload");
       }
 
+      // Theme and interface language belong to the person using the app, not to the file.
+      const { uiLang, theme } = state;
       // Undoing an import in sample mode returns to the user's own content, not the sample.
-      const snapshot = getSampleModeEnabled() && sampleBackup ? sampleBackup : takeSnapshot();
-      applyImportedState(importedState);
+      const snapshot = getSampleModeEnabled() && sampleBackup ? { ...sampleBackup, uiLang, theme } : takeSnapshot();
+      applyImportedState({ ...importedState, uiLang, theme });
       setSampleModeEnabled(false);
       sampleBackup = null;
       syncStaticInputsFromState();
