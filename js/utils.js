@@ -85,7 +85,8 @@ function normalizeUrl(raw) {
     return directUrl;
   }
 
-  if (/^[\w.-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(value)) {
+  // Local part is RFC 5322 dot-atom text, so plus addressing (user+tag@) works.
+  if (/^[\w!#$%&'*+/=?^`{|}~-]+(?:\.[\w!#$%&'*+/=?^`{|}~-]+)*@[\w.-]+\.[A-Za-z]{2,}$/.test(value)) {
     return parseAllowedUrl(`mailto:${value}`);
   }
 
@@ -112,7 +113,9 @@ export function buildLink(value) {
     return `<span>${escapeHtml(cleaned)}</span>`;
   }
 
-  return `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cleaned)}</a>`;
+  // mailto: and tel: hand off to another app; a new tab would just sit empty.
+  const target = /^(mailto|tel):/i.test(href) ? "" : ' target="_blank" rel="noopener noreferrer"';
+  return `<a href="${escapeAttr(href)}"${target}>${escapeHtml(cleaned)}</a>`;
 }
 
 export function buildPhoneMarkup(value) {
