@@ -1,3 +1,4 @@
+import { isPresentValue } from "./entry-summary.js";
 import {
   buildLink,
   buildPhoneMarkup,
@@ -65,9 +66,16 @@ export function createPreviewRenderers({ getState, getUiTranslation, getCvTransl
     return `<button type="button" class="${classes}" data-action="toggle-location-placement" data-tooltip="${escapeAttr(toggleLabel)}" aria-label="${escapeAttr(toggleLabel)}">${locationIconSvg}<span class="${textClass}">${escapeHtml(location)}</span></button>`;
   }
 
+  // "Present" is stored as text in whatever language the CV had when it was set, so it is
+  // printed in the current CV language instead.
+  function localizeEnd(end) {
+    const cleanEnd = String(end ?? "").trim();
+    return isPresentValue(cleanEnd) ? getCvTranslation("placeholders.present") : cleanEnd;
+  }
+
   function formatRange(start, end) {
     const cleanStart = String(start ?? "").trim();
-    const cleanEnd = String(end ?? "").trim();
+    const cleanEnd = localizeEnd(end);
 
     if (!cleanStart && !cleanEnd) {
       return "";
@@ -330,7 +338,7 @@ export function createPreviewRenderers({ getState, getUiTranslation, getCvTransl
   // Berlin keeps its original look: its own entries, chips and date format, outside the shared rules.
   function formatBerlinRange(start, end) {
     const cleanStart = String(start ?? "").trim();
-    const cleanEnd = String(end ?? "").trim();
+    const cleanEnd = localizeEnd(end);
 
     if (!cleanStart && !cleanEnd) {
       return "";
