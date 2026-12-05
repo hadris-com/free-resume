@@ -768,7 +768,6 @@ export function createEventHandlers({
 
     if (trigger.id === "privacy-close-btn") {
       refs.privacyModal?.close();
-      try { localStorage.setItem("free-resume:privacy-ack", "1"); } catch {}
       return;
     }
   }
