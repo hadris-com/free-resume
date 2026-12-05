@@ -1,9 +1,12 @@
 name: Deploy Free Resume
 
+# Deploys only after the Test workflow passes on a push to main, and deploys the exact commit
+# that was tested. Run it by hand from Actions to deploy the head of the chosen branch.
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,21 +20,37 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    env:
+      # workflow_run starts on the default branch's head, which may be newer than the tested commit.
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      # Only what the page loads. The custom domain is set in the repo's Pages settings, so no CNAME.
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp -R index.html og-image.png js css fonts assets _site/
+
       - name: Stamp asset versions
-        run: sh scripts/stamp-version.sh "${GITHUB_SHA}" .
+        run: sh scripts/stamp-version.sh "${DEPLOY_SHA}" _site
 
       - name: Upload static artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     environment:

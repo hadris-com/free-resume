@@ -68,9 +68,10 @@ node tests/safari-print/run.mjs
 
 1. Push this repository to GitHub.
 2. In repository settings, set **Pages → Source** to **GitHub Actions**.
-3. Push to `main` (or trigger **Deploy Free Resume** manually from Actions).
-4. GitHub Actions publishes the site using `.github/workflows/deploy-pages.yml`.
-5. At deploy time `scripts/stamp-version.sh` stamps every JS/CSS reference (including module imports) with `?v=<commit SHA>`, so versions are never edited by hand and browsers never mix old and new files.
+3. Push to `main`. Once the **Test** workflow passes on that push, `.github/workflows/deploy-pages.yml` deploys the exact commit that was tested. A failed or cancelled test run deploys nothing. You can also trigger **Deploy Free Resume** manually from Actions; that skips the test gate.
+4. Only the files the page loads are published: `index.html`, `og-image.png`, `js/`, `css/`, `fonts/` and `assets/`. They're copied into `_site/`, so `tests/`, `mcp/`, `chrome-extension/`, `scripts/`, `docs/` and the README stay off the site. If the page starts loading a file from somewhere else, add it to the **Collect site files** step.
+5. At deploy time `scripts/stamp-version.sh` stamps every JS/CSS reference in `_site/` (including module imports) with `?v=<commit SHA>`, so versions are never edited by hand and browsers never mix old and new files.
+6. The custom domain is set in the repository's Pages settings, so the repo has no `CNAME` file.
 
 ## 📝 Notes
 
