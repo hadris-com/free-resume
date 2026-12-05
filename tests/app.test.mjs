@@ -86,6 +86,20 @@ describe("app", { timeout: 120000 }, () => {
     assert.equal(await page.evaluate(skills), before);
   });
 
+  test("the resume is tagged with the CV's language, on screen and in the PDF", async () => {
+    await page.click("document.querySelector('[data-cv-lang=de]')");
+    assert.equal(await page.evaluate("document.getElementById('resume-preview').lang"), "de");
+    assert.equal(await page.evaluate("document.documentElement.lang"), "en", "the interface stays in English");
+
+    await page.evaluate("window.print = () => { window.printedLang = document.documentElement.lang; }");
+    await page.click("document.getElementById('pdf-btn')");
+    assert.equal(await page.evaluate("window.printedLang"), "de");
+    assert.equal(await page.evaluate("document.documentElement.lang"), "en");
+
+    await page.click("document.querySelector('[data-cv-lang=en]')");
+    assert.equal(await page.evaluate("document.getElementById('resume-preview').lang"), "en");
+  });
+
   for (const retired of ["noir", "slate"]) {
     test(`a draft saved with the retired "${retired}" template opens as Berlin`, async () => {
       const name = `Retired ${retired}`;

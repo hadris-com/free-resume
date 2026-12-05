@@ -215,10 +215,14 @@ export function createPrintHelpers({ getState, getResumePreviewElement }) {
 
   function openPdfDialog() {
     const previousTitle = document.title;
+    const previousLang = document.documentElement.lang;
     document.title = createResumeFilename();
+    // Chrome tags the PDF with the page's language, so use the CV's while printing.
+    document.documentElement.lang = getState().cvLang;
     paginatePreview();
     window.print();
     document.title = previousTitle;
+    document.documentElement.lang = previousLang;
   }
 
   return {

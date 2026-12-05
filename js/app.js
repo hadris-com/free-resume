@@ -157,6 +157,8 @@ function renderPreview() {
   const previewScrollTop = refs.previewPanel.scrollTop;
 
   refs.resumePreview.className = `resume-preview ${getTemplateClasses(state.template)}`;
+  // The CV can be in a different language than the interface: tag it so screen readers and hyphenation use the right one.
+  refs.resumePreview.lang = state.cvLang;
   refs.resumePreview.innerHTML = renderTemplate(state.template);
   refs.resumePreview.style.setProperty("--page-width", `${widthPx}px`);
   refs.resumePreview.style.setProperty("--page-height", `${heightPx}px`);
