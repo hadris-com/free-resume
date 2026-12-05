@@ -251,7 +251,7 @@ const translations = {
     "placeholders.language": "Idioma",
     "placeholders.noName": "Tu Nombre",
     "placeholders.noTitle": "Tu Título Profesional",
-    "placeholders.present": "Actual",
+    "placeholders.present": "Actualidad",
     "placeholders.startDateExample": "ene 2025",
     "placeholders.educationStartYear": "2018",
     "placeholders.educationEndYear": "2022",
@@ -458,7 +458,7 @@ function getTranslation(lang, key) {
   return translations[lang]?.[key] ?? translations.en[key] ?? key;
 }
 
-// Every language's text for a key, lowercased: lets "Present", "Actual" and "Heute" all read as the same value.
+// Every language's text for a key, lowercased: lets "Present", "Actualidad" and "Heute" all read as the same value.
 export function getAllTranslations(key) {
   return Object.values(translations)
     .map((table) => String(table[key] ?? "").trim().toLowerCase())

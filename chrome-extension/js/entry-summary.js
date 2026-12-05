@@ -1,9 +1,13 @@
 import { getAllTranslations } from "./i18n.js";
 import { hasText } from "./utils.js";
 
+// Words older versions stored for "Present": Spanish used "Actual" before "Actualidad".
+const legacyPresentValues = ["actual"];
+
 // An End value that already reads as "Present" in any supported language (case-insensitive).
 export function isPresentValue(value) {
-  return getAllTranslations("placeholders.present").includes(String(value ?? "").trim().toLowerCase());
+  const text = String(value ?? "").trim().toLowerCase();
+  return getAllTranslations("placeholders.present").includes(text) || legacyPresentValues.includes(text);
 }
 
 const SEPARATOR = " · ";

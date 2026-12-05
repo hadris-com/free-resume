@@ -97,6 +97,39 @@ describe("app", { timeout: 120000 }, () => {
     });
   }
 
+  // The sample's first job ends "Present", stored as text in English.
+  const previewText = () => page.evaluate("document.getElementById('resume-preview').textContent");
+  const setCvLanguage = (lang) => page.click(`document.querySelector('.cv-lang-btn[data-cv-lang=${lang}]')`);
+
+  for (const template of ["berlin", "alpine"]) {
+    test(`"Present" follows the CV language in ${template}`, async () => {
+      await loadSampleDraft(page, { template });
+      const expected = { en: "Present", es: "Actualidad", de: "Heute" };
+      for (const [lang, word] of Object.entries(expected)) {
+        await setCvLanguage(lang);
+        const text = await previewText();
+        assert.match(text, new RegExp(`Jan 2022 [–-] ${word}\\b`), `${lang} shows ${word}`);
+        for (const other of Object.values(expected).filter((value) => value !== word)) {
+          assert.ok(!text.includes(other), `${lang} doesn't show ${other}`);
+        }
+      }
+      await setCvLanguage("en");
+    });
+  }
+
+  test(`a draft that stored the old Spanish "Actual" still reads as present`, async () => {
+    await loadSampleDraft(page, { template: "alpine" });
+    await page.evaluate(`(() => {
+      const draft = JSON.parse(localStorage.getItem("free-resume:draft"));
+      draft.data.experience[0].end = "Actual";
+      localStorage.setItem("free-resume:draft", JSON.stringify(draft));
+    })()`);
+    await page.reload();
+    await setCvLanguage("en");
+    assert.match(await previewText(), /Jan 2022 – Present\b/);
+    assert.equal(await page.evaluate("document.querySelector('[data-list=experience][data-key=end]').disabled"), true);
+  });
+
   test("no uncaught errors in the page", () => {
     assert.deepEqual(page.errors, []);
   });
