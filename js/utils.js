@@ -19,6 +19,30 @@ export function hasText(value) {
   return String(value ?? "").trim().length > 0;
 }
 
+// Letters that NFD doesn't split into a base letter plus accent.
+const LETTER_SPELLINGS = {
+  "ß": "ss",
+  "æ": "ae",
+  "ø": "o",
+  "œ": "oe",
+  "đ": "d",
+  "ð": "d",
+  "ł": "l",
+  "þ": "th",
+  "ı": "i",
+};
+
+// "José Peña" -> "jose-pena", "Jürgen Weiß" -> "jurgen-weiss"; "" when no Latin letters or digits remain.
+export function toFilenameSlug(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/[ßæøœđðłþı]/g, (letter) => LETTER_SPELLINGS[letter])
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export function hasObjectContent(item) {
   return Object.values(item).some(hasText);
 }

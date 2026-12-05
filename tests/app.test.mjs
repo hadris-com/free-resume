@@ -97,6 +97,14 @@ describe("app", { timeout: 120000 }, () => {
     });
   }
 
+  test("file names keep accented letters as their plain Latin letters", async () => {
+    const names = ["José Peña", "María Núñez-Ibáñez", "Jürgen Weiß", "Zoë Østergård", "Łukasz Œuvre", "山田太郎", ""];
+    const slugs = await page.evaluate(
+      `import("/js/utils.js").then(({ toFilenameSlug }) => ${JSON.stringify(names)}.map(toFilenameSlug))`
+    );
+    assert.deepEqual(slugs, ["jose-pena", "maria-nunez-ibanez", "jurgen-weiss", "zoe-ostergard", "lukasz-oeuvre", "", ""]);
+  });
+
   test("no uncaught errors in the page", () => {
     assert.deepEqual(page.errors, []);
   });
