@@ -7,7 +7,7 @@
     <meta name="description" content="Free multilingual resume builder. 8 templates, 3 languages, PDF export. 100% free, no sign-up, fully private." />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none';"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';"
     />
 
     <!-- Open Graph -->
@@ -32,24 +32,24 @@
     <link rel="icon" type="image/svg+xml" href="./assets/logo/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/logo/favicon-32.png" />
     <link rel="apple-touch-icon" href="./assets/logo/apple-touch-icon.png" />
-    <link rel="stylesheet" href="./css/fonts.css?v=20260307-1" />
-    <link rel="stylesheet" href="./css/foundation.css?v=20261106-1" />
-    <link rel="stylesheet" href="./css/app-shell.css?v=20261106-6" />
-    <link rel="stylesheet" href="./css/editor.css?v=20261106-3" />
-    <link rel="stylesheet" href="./css/resume-preview.css?v=20261106-5" />
-    <link rel="stylesheet" href="./css/templates/berlin.css?v=20260307-1" />
-    <link rel="stylesheet" href="./css/templates/aurora.css?v=20260307-1" />
-    <link rel="stylesheet" href="./css/templates/atelier.css?v=20260307-1" />
-    <link rel="stylesheet" href="./css/templates/alpine.css?v=20260307-1" />
+    <link rel="stylesheet" href="./css/fonts.css" />
+    <link rel="stylesheet" href="./css/foundation.css" />
+    <link rel="stylesheet" href="./css/app-shell.css" />
+    <link rel="stylesheet" href="./css/editor.css" />
+    <link rel="stylesheet" href="./css/resume-preview.css" />
+    <link rel="stylesheet" href="./css/templates/berlin.css" />
+    <link rel="stylesheet" href="./css/templates/aurora.css" />
+    <link rel="stylesheet" href="./css/templates/atelier.css" />
+    <link rel="stylesheet" href="./css/templates/alpine.css" />
     <link rel="stylesheet" href="./css/templates/bastion.css" />
     <link rel="stylesheet" href="./css/templates/fjord.css" />
     <link rel="stylesheet" href="./css/templates/solstice.css" />
     <link rel="stylesheet" href="./css/templates/kernel.css" />
-    <link rel="stylesheet" href="./css/paper-fit.css?v=20261106-5" />
-    <link rel="stylesheet" href="./css/depth.css?v=20261106-1" />
-    <link rel="stylesheet" href="./css/gallery.css?v=20261106-1" />
-    <link rel="stylesheet" href="./css/print.css?v=20260307-2" />
-    <link rel="stylesheet" href="./css/notices.css?v=20260307-1" />
+    <link rel="stylesheet" href="./css/paper-fit.css" />
+    <link rel="stylesheet" href="./css/depth.css" />
+    <link rel="stylesheet" href="./css/gallery.css" />
+    <link rel="stylesheet" href="./css/print.css" />
+    <link rel="stylesheet" href="./css/notices.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -109,7 +109,7 @@
       </header>
 
       <main class="workspace" id="workspace" data-view="edit">
-        <aside class="editor-panel" aria-label="Resume editor">
+        <aside class="editor-panel" aria-label="Resume editor" data-i18n-aria-label="preview.editorPanel">
           <section class="panel-section">
             <div class="section-heading-row">
               <div class="section-title"><svg class="section-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M10 9.5V20"/></svg><h2 id="template-section-title" data-i18n="fields.template">Template</h2></div>
@@ -336,7 +336,7 @@
           </section>
         </aside>
 
-        <section class="preview-panel" aria-label="Resume preview">
+        <section class="preview-panel" aria-label="Resume preview" data-i18n-aria-label="preview.previewPanel">
           <div class="preview-toolbar">
             <div class="cv-lang-control" role="group" aria-labelledby="cv-lang-label">
               <span class="cv-lang-label" id="cv-lang-label" data-i18n="fields.cvLanguage">CV language</span>
@@ -415,7 +415,7 @@
 
           <section class="privacy-section">
             <h3 data-i18n="privacy.localStorage">Local storage only</h3>
-            <p data-i18n="privacy.localStorageDetail">Your resume draft is saved to your browser's localStorage so you can continue editing later. This data never leaves your device. You can clear it at any time through your browser settings.</p>
+            <p data-i18n="privacy.localStorageDetail">Your browser's localStorage keeps two things: your resume draft, so you can continue editing later, and your display preference for the preview zoom. Nothing else is stored, and this data is never sent anywhere. You can clear it at any time through your browser settings.</p>
           </section>
 
           <section class="privacy-section">
@@ -446,6 +446,7 @@
           <section class="privacy-section">
             <h3 data-i18n="privacy.controller">Data controller</h3>
             <p data-i18n="privacy.controllerDetail">This site is operated and maintained by its developer as a free, open-source project. If you have privacy-related questions, you can open an issue on the project's GitHub repository.</p>
+            <p class="privacy-section-link"><a href="https://github.com/hadris-com/free-resume/issues" target="_blank" rel="noopener noreferrer" data-i18n="privacy.controllerLink">Open an issue on GitHub</a></p>
           </section>
 
           <section class="privacy-section">
@@ -453,11 +454,11 @@
             <p data-i18n="privacy.complaintDetail">If you believe your data protection rights have been violated, you have the right to lodge a complaint with a supervisory authority in the EU member state of your habitual residence, place of work, or place of the alleged infringement.</p>
           </section>
 
-          <p class="privacy-updated" data-i18n="privacy.lastUpdated">Last updated: February 2026</p>
+          <p class="privacy-updated" data-i18n="privacy.lastUpdated">Last updated: December 2026</p>
         </div>
       </div>
     </dialog>
 
-    <script type="module" src="./js/app.js?v=20261106-5"></script>
+    <script type="module" src="./js/app.js"></script>
   </body>
 </html>
