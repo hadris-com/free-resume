@@ -65,6 +65,13 @@ describe("validateResumeDetailed", () => {
     assert.match(errorsFor({ nameFontSize: 0 }).join(), /'nameFontSize' must be a number between 1 and 1000/);
     assert.match(errorsFor({ showSkills: {} }).join(), /'showSkills' must be a boolean/);
   });
+
+  test("accepts collapsed sections by known id and rejects anything else", () => {
+    assert.deepEqual(errorsFor({ collapsedSections: { summary: true, skills: "false" } }), []);
+    assert.match(errorsFor({ collapsedSections: { template: true } }).join(), /Unknown collapsedSections keys: template/);
+    assert.match(errorsFor({ collapsedSections: ["summary"] }).join(), /'collapsedSections' must be a plain object/);
+    assert.match(errorsFor({ collapsedSections: { summary: {} } }).join(), /'collapsedSections.summary' must be a boolean/);
+  });
 });
 
 describe("sanitizeResumeState", () => {
@@ -92,6 +99,14 @@ describe("sanitizeResumeState", () => {
     assert.equal(sanitizeResumeState({ profile: { phone: 5551234 } }).profile.phone, "5551234");
     assert.deepEqual(sanitizeResumeState({ skills: ["Figma"] }).skills, [{ name: "Figma", level: "intermediate", showLevel: false }]);
     assert.equal(sanitizeResumeState({ languages: [{ name: "German", level: "native" }] }).languages[0].level, "intermediate");
+    assert.deepEqual(sanitizeResumeState({ collapsedSections: { summary: "yes", skills: 0 } }).collapsedSections, {
+      identity: false,
+      summary: true,
+      experience: false,
+      education: false,
+      skills: false,
+      languages: false
+    });
   });
 
   test("its output validates when the input's text is within the limits", () => {

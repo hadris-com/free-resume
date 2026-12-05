@@ -50,6 +50,18 @@ export const fieldLimits = {
   listLength: 100,
 } as const;
 
+// Editor sections that can be collapsed; the app saves which ones are.
+export const collapsibleSectionIds = [
+  "identity",
+  "summary",
+  "experience",
+  "education",
+  "skills",
+  "languages",
+] as const;
+
+export const collapsedSectionKeys = new Set<string>(collapsibleSectionIds);
+
 export const rootKeys = new Set([
   "lang",
   "uiLang",
@@ -62,6 +74,7 @@ export const rootKeys = new Set([
   "showLanguageLevels",
   "nameFontSize",
   "alpineLocationInHeader",
+  "collapsedSections",
   "profile",
   "summary",
   "experience",
@@ -189,6 +202,15 @@ export const resumeJsonSchema = {
           type: "boolean" as const,
           description:
             "Alpine template option: show location in the header instead of contact section",
+        },
+        collapsedSections: {
+          type: "object" as const,
+          description:
+            "Editor UI state - which editor sections are collapsed. Optional; omit it or set every value to false.",
+          properties: Object.fromEntries(
+            collapsibleSectionIds.map((id) => [id, { type: "boolean" as const }]),
+          ),
+          additionalProperties: false,
         },
         profile: {
           type: "object" as const,

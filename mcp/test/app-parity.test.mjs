@@ -21,7 +21,11 @@ const cases = {
   "a role over the limit": { experience: [{ role: "x".repeat(161) }] },
   "too many skills": { skills: Array.from({ length: 101 }, (_, i) => ({ name: `Skill ${i}` })) },
   "an invalid skill level": { skills: [{ name: "Figma", level: "guru" }] },
-  "experience that isn't a list": { experience: {} }
+  "experience that isn't a list": { experience: {} },
+  "collapsed sections": { collapsedSections: { summary: true, skills: "false" } },
+  "an unknown collapsed section": { collapsedSections: { template: true } },
+  "collapsed sections that aren't an object": { collapsedSections: ["summary"] },
+  "a collapsed section that isn't boolean-like": { collapsedSections: { summary: {} } }
 };
 
 describe("server and app", () => {

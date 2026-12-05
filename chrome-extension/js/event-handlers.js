@@ -627,10 +627,10 @@ export function createEventHandlers({
 
     if (trigger.id === "sample-btn" || trigger.dataset.action === "first-run-sample") {
       if (getSampleModeEnabled()) {
-        // Leaving sample mode puts back exactly what was there before, keeping current language and theme.
-        const { uiLang, cvLang, theme } = state;
+        // Leaving sample mode puts back exactly what was there before, keeping current language, theme and collapsed sections.
+        const { uiLang, cvLang, theme, collapsedSections } = state;
         const previous = sampleBackup ?? buildEmptyResumeState();
-        Object.assign(state, structuredClone(previous), { uiLang, cvLang, theme });
+        Object.assign(state, structuredClone(previous), { uiLang, cvLang, theme, collapsedSections });
         sampleBackup = null;
         setSampleModeEnabled(false);
       } else {
@@ -753,6 +753,7 @@ export function createEventHandlers({
       if (sectionId === "template" && nextCollapsed) {
         closeTemplateSelect();
       }
+      saveDraftToLocalStorage();
       return;
     }
 

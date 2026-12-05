@@ -11,6 +11,7 @@ export function createSampleStateBuilders({ getState, sanitizeResumeState }) {
       showSkills: true,
       showSkillLevels: false,
       alpineLocationInHeader: state.alpineLocationInHeader,
+      collapsedSections: state.collapsedSections,
       profile: {
         name: "Lena Hoffmann",
         title: "Senior Product Designer",
@@ -96,6 +97,7 @@ export function createSampleStateBuilders({ getState, sanitizeResumeState }) {
       showSkillLevels: false,
       showLanguageLevels: false,
       alpineLocationInHeader: state.alpineLocationInHeader,
+      collapsedSections: state.collapsedSections,
       profile: {
         name: "",
         title: "",
