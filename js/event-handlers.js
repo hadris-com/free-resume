@@ -106,9 +106,11 @@ export function createEventHandlers({
         throw new Error("Invalid raw resume payload");
       }
 
+      // Theme and interface language belong to the person using the app, not to the file.
+      const { uiLang, theme } = state;
       // Undoing an import in sample mode returns to the user's own content, not the sample.
-      const snapshot = getSampleModeEnabled() && sampleBackup ? sampleBackup : takeSnapshot();
-      applyImportedState(importedState);
+      const snapshot = getSampleModeEnabled() && sampleBackup ? { ...sampleBackup, uiLang, theme } : takeSnapshot();
+      applyImportedState({ ...importedState, uiLang, theme });
       setSampleModeEnabled(false);
       sampleBackup = null;
       syncStaticInputsFromState();
@@ -627,10 +629,10 @@ export function createEventHandlers({
 
     if (trigger.id === "sample-btn" || trigger.dataset.action === "first-run-sample") {
       if (getSampleModeEnabled()) {
-        // Leaving sample mode puts back exactly what was there before, keeping current language and theme.
-        const { uiLang, cvLang, theme } = state;
+        // Leaving sample mode puts back exactly what was there before, keeping current language, theme and collapsed sections.
+        const { uiLang, cvLang, theme, collapsedSections } = state;
         const previous = sampleBackup ?? buildEmptyResumeState();
-        Object.assign(state, structuredClone(previous), { uiLang, cvLang, theme });
+        Object.assign(state, structuredClone(previous), { uiLang, cvLang, theme, collapsedSections });
         sampleBackup = null;
         setSampleModeEnabled(false);
       } else {
@@ -738,9 +740,6 @@ export function createEventHandlers({
       if (!sectionId) {
         return;
       }
-      if (sectionId === "template") {
-        return;
-      }
       const nextCollapsed = !toBoolean(state.collapsedSections?.[sectionId], false);
       state.collapsedSections = { ...state.collapsedSections, [sectionId]: nextCollapsed };
       const section = trigger.closest(".panel-section");
@@ -750,9 +749,7 @@ export function createEventHandlers({
       } else {
         syncSectionToggles();
       }
-      if (sectionId === "template" && nextCollapsed) {
-        closeTemplateSelect();
-      }
+      saveDraftToLocalStorage();
       return;
     }
 
@@ -768,7 +765,6 @@ export function createEventHandlers({
 
     if (trigger.id === "privacy-close-btn") {
       refs.privacyModal?.close();
-      try { localStorage.setItem("free-resume:privacy-ack", "1"); } catch {}
       return;
     }
   }

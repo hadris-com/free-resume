@@ -1,4 +1,5 @@
 import { getPageMetrics, printsAtWebKitScale } from "./page-layout.js";
+import { toFilenameSlug } from "./utils.js";
 
 export function createPrintHelpers({ getState, getResumePreviewElement }) {
   const PRINT_PAGE_SIZE_STYLE_ID = "dynamic-print-page-size";
@@ -22,11 +23,7 @@ export function createPrintHelpers({ getState, getResumePreviewElement }) {
 
   function createResumeFilename() {
     const state = getState();
-    const profileName = String(state.profile.name ?? "")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+    const profileName = toFilenameSlug(state.profile.name);
 
     return profileName ? `${profileName}-resume` : "resume";
   }
@@ -218,10 +215,14 @@ export function createPrintHelpers({ getState, getResumePreviewElement }) {
 
   function openPdfDialog() {
     const previousTitle = document.title;
+    const previousLang = document.documentElement.lang;
     document.title = createResumeFilename();
+    // Chrome tags the PDF with the page's language, so use the CV's while printing.
+    document.documentElement.lang = getState().cvLang;
     paginatePreview();
     window.print();
     document.title = previousTitle;
+    document.documentElement.lang = previousLang;
   }
 
   return {

@@ -42,6 +42,7 @@ export function createStateSync({ state, refs, uiControls, getSampleModeEnabled,
     state.showLanguageLevels = toBoolean(nextState.showLanguageLevels, false);
     state.nameFontSize = nextState.nameFontSize ?? 100;
     state.alpineLocationInHeader = toBoolean(nextState.alpineLocationInHeader, false);
+    state.collapsedSections = { ...nextState.collapsedSections };
     state.profile = nextState.profile;
     state.summary = nextState.summary;
     state.experience = nextState.experience;
