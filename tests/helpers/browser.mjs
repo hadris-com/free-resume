@@ -79,9 +79,14 @@ async function startChrome() {
     page,
     async close() {
       page.close();
-      chrome.kill();
-      await new Promise((done) => chrome.once("exit", done));
-      await rm(profile, { recursive: true, force: true });
+      if (!exited) {
+        const exit = new Promise((done) => chrome.once("exit", done));
+        chrome.kill();
+        await exit;
+      }
+      // Chrome's helper processes can still be writing the cache for a moment, and a throw here
+      // would skip closing the server, which keeps the test process alive until the job times out.
+      await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {});
     }
   };
 }
