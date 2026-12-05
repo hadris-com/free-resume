@@ -740,9 +740,6 @@ export function createEventHandlers({
       if (!sectionId) {
         return;
       }
-      if (sectionId === "template") {
-        return;
-      }
       const nextCollapsed = !toBoolean(state.collapsedSections?.[sectionId], false);
       state.collapsedSections = { ...state.collapsedSections, [sectionId]: nextCollapsed };
       const section = trigger.closest(".panel-section");
@@ -751,9 +748,6 @@ export function createEventHandlers({
         syncCollapsibleHeights();
       } else {
         syncSectionToggles();
-      }
-      if (sectionId === "template" && nextCollapsed) {
-        closeTemplateSelect();
       }
       return;
     }
@@ -770,7 +764,6 @@ export function createEventHandlers({
 
     if (trigger.id === "privacy-close-btn") {
       refs.privacyModal?.close();
-      try { localStorage.setItem("free-resume:privacy-ack", "1"); } catch {}
       return;
     }
   }
